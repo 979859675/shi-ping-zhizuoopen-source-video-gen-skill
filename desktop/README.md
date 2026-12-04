@@ -5,7 +5,7 @@
 ## What the EXE contains
 
 - CPython 3.11 x64 with `httpx`, NumPy, and OpenCV-Python-Headless.
-- FFmpeg and FFprobe used by the local video filter and media checks.
+- FFmpeg and FFprobe used by the local video filter and media checks, with their `-L` license reports and the GPLv3 license text.
 - The nine `skills/` folders and Chinese setup documents.
 - A Tkinter GUI to extract/repair that payload, copy the skills to common Agent folders, update the current user's PATH, and save/test an AutoDL token.
 

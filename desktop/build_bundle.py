@@ -248,9 +248,10 @@ def copy_skills_and_docs(repo_root: Path, stage: Path) -> None:
         src = repo_root / name
         if src.is_file():
             shutil.copy2(src, stage / name)
-    notices = repo_root / "desktop" / "THIRD_PARTY_NOTICES.md"
-    if notices.is_file():
-        shutil.copy2(notices, stage / notices.name)
+    for name in ("THIRD_PARTY_NOTICES.md", "COPYING.GPLv3"):
+        notice = repo_root / "desktop" / name
+        if notice.is_file():
+            shutil.copy2(notice, stage / name)
 
 
 def smoke_test_runtime(python_exe: Path) -> None:
