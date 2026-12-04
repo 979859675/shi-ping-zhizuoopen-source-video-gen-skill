@@ -25,7 +25,7 @@ tokenhub.env
 .idea/
 *.swp
 
-# Local test outputs (placeholder assets inside skill scripts are exempted below)
+# Local test outputs (placeholder assets inside skill scripts and finished projects under projects/ are exempted below)
 out/
 *.mp4
 *.mp3
@@ -33,6 +33,8 @@ out/
 *.wav
 !skills/minimax-h3/scripts/blank_1s.mp4
 !skills/minimax-h3/scripts/silence_1s.mp3
+!projects/**/*.mp4
+!projects/**/*.mp3
 slot_map.json
 task_info.json
 *_task.json
