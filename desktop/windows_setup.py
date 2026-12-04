@@ -20,7 +20,7 @@ from typing import Callable
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.1.0-preview.2"
 APP_TITLE = "Vibe Video 本地助手"
 
 
@@ -227,7 +227,7 @@ def install_embedded_payload() -> list[str]:
             safe_extract_zip(bundle, stage)
             for directory in ("python", "bin", "skills", "docs"):
                 _copy_tree_contents(stage / directory, APP_HOME / directory)
-            for name in ("README.md", "SETUP.md", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"):
+            for name in ("README.md", "SETUP.md", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "COPYING.GPLv3"):
                 source = stage / name
                 if source.is_file():
                     shutil.copy2(source, APP_HOME / name)

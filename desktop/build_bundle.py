@@ -297,7 +297,7 @@ def build(repo_root: Path, output: Path) -> None:
         shutil.copy2(runtime / "python.exe", runtime / "python3.exe")
         shutil.copy2(runtime / "python.exe", runtime / "python3.11.exe")
         copy_skills_and_docs(repo_root, stage)
-        (stage / "bundle-version.txt").write_text("0.1.0\n", encoding="utf-8")
+        (stage / "bundle-version.txt").write_text("0.1.0-preview.2\n", encoding="utf-8")
         print(f"Bundled {ffmpeg_version}", flush=True)
         print(f"Bundled {ffprobe_version}", flush=True)
         archive_tree(stage, output)
