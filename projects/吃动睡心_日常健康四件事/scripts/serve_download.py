@@ -153,18 +153,18 @@ INDEX_HTML = """<!DOCTYPE html>
 <body>
   <div class="container">
     <div class="header">
-      <div class="badge">16:9 横屏 1080p · 原创民生健康科普成片</div>
+      <div class="badge">16:9 横屏 1080p · 中国大陆标准普通话配音版</div>
       <h1>《吃动睡心·日常健康四件事》</h1>
-      <div class="meta">分辨率：1920×1080 (30fps) ｜ 时长：02分49秒 ｜ 文件大小：65.35 MB ｜ H.264 + AAC 立体声</div>
+      <div class="meta">分辨率：1920×1080 (30fps) ｜ 时长：02分51秒 ｜ 配音：标准普通话（国语） ｜ 文件大小：66.0 MB</div>
     </div>
 
     <div class="card">
-      <video controls preload="metadata" src="/stream/video"></video>
+      <video controls preload="metadata" src="/stream/video?v=mandarin"></video>
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
         <div>
-          <strong>主成片文件：</strong><code>吃动睡心_日常健康四件事_1080p.mp4</code>
+          <strong>主成片文件（标准普通话版）：</strong><code>吃动睡心_日常健康四件事_1080p.mp4</code>
         </div>
-        <a class="btn-main" href="/download/video" download="吃动睡心_日常健康四件事_1080p.mp4">⬇ 点击直接下载高清 MP4 成片 (65.4 MB)</a>
+        <a class="btn-main" href="/download/video?v=mandarin" download="吃动睡心_日常健康四件事_普通话1080p.mp4">⬇ 点击直接下载普通话高清 MP4 成片 (66.0 MB)</a>
       </div>
     </div>
 
