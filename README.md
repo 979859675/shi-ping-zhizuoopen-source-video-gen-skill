@@ -76,6 +76,16 @@ flowchart LR
 
 ## 安装
 
+### Windows 一键环境助手（Windows 10/11 x64）
+
+Windows 用户可下载单文件 `VibeVideoSetup.exe`：本机 Python 3.11、`httpx`、NumPy、OpenCV、FFmpeg 和 9 个技能随包内置。启动后点「一键检测并补齐环境 / 安装技能」，选择 ZCode、Cursor、Codex 或 Claude Code 的 Skills 目录即可；无需自行安装 Python、pip、OpenCV 或 ffmpeg，也不需要管理员权限。安装包只把工具加入当前用户 PATH，完成后重启 AI Agent。
+
+> 这个 EXE 是**环境安装与监测助手**，不是独立的视频 AI 或 Agent。出片仍需一个支持 Skills 的 AI Agent，以及你自己的 AutoDL 账号、MINIMAX-H3 实例和开发者 Token。Token 由你粘贴保存；助手只做只读的实例列表验证，**不会自动开机、下单或产生 GPU 费用**。音乐/TTS 以及 Cursor Agent 生图是可选功能，仍需各自的外部程序/登录。
+
+下载与 SHA-256 校验值见 GitHub [Releases](https://github.com/979859675/shi-ping-zhizuoopen-source-video-gen-skill/releases)。
+
+### macOS / Linux / 手动安装
+
 ```bash
 git clone https://github.com/mini-yifan/open-source-video-gen-skill.git
 cd open-source-video-gen-skill

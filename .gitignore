@@ -11,6 +11,10 @@ __pycache__/
 # Node
 node_modules/
 
+# Windows EXE packaging output (built by scripts/build_windows.ps1)
+desktop/.build/
+desktop/dist/
+
 # Secrets — never commit credentials of any kind
 .env
 .env.*

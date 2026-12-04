@@ -16,6 +16,19 @@ pip3 install -r requirements.txt
 
 ---
 
+## Windows 一键安装（Windows 10/11 x64）
+
+不想手动配置 Python / OpenCV / FFmpeg 时，下载 GitHub Releases 中的 `VibeVideoSetup.exe`（单文件、无需管理员权限）。包内含 Python 3.11、`httpx`、NumPy、OpenCV、FFmpeg 和本仓库 9 个技能；安装与本机环境检查不需要联网。
+
+1. 双击 EXE，选择已安装的 ZCode / Cursor / Codex / Claude Code 技能目录（或浏览到自定义 Skills 目录）。
+2. 点「一键检测并补齐环境 / 安装技能」。工具会解包到 `%LOCALAPPDATA%\VibeVideo`，把 Python 与 FFmpeg 加入**当前用户** PATH，并复制技能文件；不需要管理员权限。完成后重启 Agent。
+3. 在助手里粘贴 AutoDL 开发者 Token，点「保存 Token 并验证 AutoDL」。Token 存到 `%USERPROFILE%\.config\autodl.env`，文件 ACL 会尝试限制为当前 Windows 用户；验证只读取实例列表，不会开机、购买或产生 GPU 费用。
+4. 如果列表为空，请先在 AutoDL 控制台创建 MINIMAX-H3 应用实例；如果 Token 无效，按下方第 1 节重新申请/粘贴。
+
+**仍需要你自己准备**：一个兼容 Skills 的 AI Agent（及它的登录）、AutoDL 账号、MINIMAX-H3 实例和 Token。EXE 不是独立视频生成模型，也不会替你创建账号、充值、购买算力或自动开机。Cursor 生图登录以及音乐/TTS 的 SSH/expect 通道属于可选增强，不是 H3 视频主流程的前置条件。EXE 目前是未签名的开源构建；下载后可用 Releases 提供的 SHA-256 校验值核对文件。
+
+> 如需校验或重打包，仓库提供 `scripts/build_windows.ps1` 和 GitHub Actions「Build Windows EXE」。
+
 ## 1. 硬必需：AutoDL 账号、实例与 Token
 
 视频生成跑在 AutoDL 的 GPU 实例上的开源 MiniMax H3 模型里，没有替代路径。三样东西都要有：

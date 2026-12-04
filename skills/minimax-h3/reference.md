@@ -183,7 +183,7 @@ history 里 `execution_start` / `execution_success` 的 `timestamp` 相减 /1000
 
 1. **候选只看 `service_6006_domain`**：该实例 6006 端口是**原生 ComfyUI**（`/api/comfy/status` 恒 404），而 H3 桥接 API 在 **6008**（`uu450174-…`）。唯一候选被拉黑后循环里再无新候选，只能空转到 360s 超时。修复：`panel_candidates()` 泛化枚举全部 `service_*_domain`，并行探测取先 ready 的那个。
 2. **SSH 兜底依赖 `expect`**：Windows 没有 expect 也没有 sshpass，`connect_server.py` 的 SystemExit 被主循环静默 `pass`，兜底永远失效。修复：无 expect/sshpass 时自动跳过 SSH（`ssh_available()`），connect_server.py 则秒退并打印"走 autodl_app.py boot 快路径"的指引；Linux 增加 `sshpass -e` 兜底分支。
-3. **把"200 但不是桥接 JSON"的候选当 starting 永久轮询、又把 404 永久拉黑**，两种分类都会拖慢或卡死发现。修复：`bridge_probe()` 三态严格化——200+JSON 才算桥接（网页当轮剔除），404/502 每轮重探（并行 curl 亚秒级，防误杀冷启动中的面板）。
+3. **把"200 但不是桥接 JSON"的候选当 starting 永久轮询、又把 404 永久拉黑**，两种分类都会拖慢或卡死发现。修复：`bridge_probe()` 三态严格化——200+JSON 才算桥接（网页当轮剔除），404/502 每轮通过 HTTPX 重探（防误杀冷启动中的面板）。
 
 修复后（同一实例，Windows，无 expect）：面板发现一轮并行探测即命中，实测秒级返回 `export SEETACLOUD_BASE_URL=https://uu450174-….seetacloud.com:8443`。
 

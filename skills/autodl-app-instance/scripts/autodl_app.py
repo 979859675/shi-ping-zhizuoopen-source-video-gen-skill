@@ -25,6 +25,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import httpx
+
 BASE_DEFAULT = "https://www.autodl.art"
 PREFIX = "/api/v1/adl_dev/dev/instance/pro"
 def connect_server_path() -> Path:
@@ -81,27 +83,29 @@ def api_base() -> str:
 
 
 def curl_json(method: str, url: str, body: dict | None = None, timeout: int = 25) -> dict:
-    cmd = [
-        "curl", "-sk", "--max-time", str(timeout),
-        "-X", method, url,
-        "-H", f"Authorization: {token()}",
-        "-H", "Content-Type: application/json",
-        "-H", "Accept: application/json",
-        "-w", "\n__HTTPSTATUS__:%{http_code}",
-    ]
-    if body is not None:
-        cmd += ["--data-binary", json.dumps(body)]
-    p = subprocess.run(cmd, capture_output=True, text=True)
-    out = p.stdout or ""
-    if p.returncode != 0:
-        sys.exit(f"curl 失败 ({p.returncode}): {(p.stderr or out)[-800:]}")
-    body_text, _, tail = out.rpartition("\n__HTTPSTATUS__:")
-    status = tail.strip()
+    """HTTP JSON 请求；用 httpx 代替外部 curl，避免把 Token 放进进程命令行。
+
+    AutoDL 使用的部分 HTTPS 端点有自签证书，与旧版 `curl -sk` 行为保持一致。
+    """
     try:
-        obj = json.loads(body_text)
-    except json.JSONDecodeError:
-        sys.exit(f"HTTP {status} 非 JSON: {body_text[:500]}")
-    return obj
+        response = httpx.request(
+            method,
+            url,
+            headers={
+                "Authorization": token(),
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            json=body,
+            timeout=timeout,
+            verify=False,
+        )
+    except httpx.HTTPError as exc:
+        sys.exit(f"HTTP 请求失败: {exc}")
+    try:
+        return response.json()
+    except ValueError:
+        sys.exit(f"HTTP {response.status_code} 非 JSON: {response.text[:500]}")
 
 
 def api(method: str, path: str, body: dict | None = None, query: str = "") -> dict:
@@ -298,23 +302,12 @@ def ssh_and_panel(host: str, port: int, password: str) -> tuple[str, str]:
 
 
 def curl_text(url: str, timeout: int = 20, method: str = "GET") -> tuple[int, str]:
-    p = subprocess.run(
-        [
-            "curl", "-sk", "--max-time", str(timeout),
-            "-X", method, url,
-            "-w", "\n__HTTPSTATUS__:%{http_code}",
-        ],
-        capture_output=True,
-        text=True,
-    )
-    out = p.stdout or ""
-    body, _, tail = out.rpartition("\n__HTTPSTATUS__:")
+    """Panel probe implemented with httpx so Windows does not need a separate curl."""
     try:
-        code = int(tail.strip() or "0")
-    except ValueError:
-        code = 0
-    return code, body.strip()
-
+        response = httpx.request(method, url, timeout=timeout, verify=False)
+        return response.status_code, response.text.strip()
+    except httpx.HTTPError:
+        return 0, ""
 
 def comfy_ready(panel: str, timeout: int) -> bool:
     """轮询 panel 直到 ComfyUI reason=ready；超时返回 False（不抛错、不退出）。"""
@@ -400,7 +393,7 @@ def bridge_probe(url: str, timeout: int = 8) -> str:
     starting   = 200 且是桥接 JSON 但还没就绪（绝不能拉黑）；
     not_bridge = 200 但不是 JSON（如 AutoPanel 网页）——服务角色不会变，可当轮拉黑；
     dead       = 404/502/不可达——冷启动中随时可能变 ready，绝不能拉黑，
-                 下一轮重探（并行 curl 亚秒级）。2026-09-08 真机教训：开机后
+                 下一轮重探（HTTPX 并行请求）。2026-09-08 真机教训：开机后
                  ComfyUI 尚未监听时两候选同时 dead，若拉黑会空转到超时。
     """
     code, body = curl_text(url.rstrip("/") + "/api/comfy/status", timeout=timeout)

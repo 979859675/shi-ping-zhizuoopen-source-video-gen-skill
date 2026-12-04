@@ -112,7 +112,7 @@ python3 "$APP" off --uuid "$AUTODL_INSTANCE_UUID" --wait
 4. 不要调 `release`。那是释放实例，不是关机。
 5. `boot` 成功只说明容器在跑；H3 提交前必须看到 `reason=ready`。首启实例的 ComfyUI 初始化可能花几分钟——`boot` 会轮询桥接面板直到 ready，不要因为候选还没 ready 就手动放弃或换实例。
 6. 出片失败、轮询超时、用户中断，也要在父批次结束时关机。多个 job 不能在单个视频完成后关机；用 `try/finally` 语义：先记 UUID，批次结束时执行一次 `off --wait`。
-7. 本机 HTTPS 可能有自签证书链，脚本用 `curl -sk`。不要改回强制校验然后卡住。
+7. 本机 HTTPS 可能有自签证书链，脚本用 HTTPX 并关闭证书校验（等价于旧版 `curl -sk`）。不要改回强制校验然后卡住。
 8. 关机停的是 GPU 计费。系统盘仍按日扣。连续关机 60 天会释放应用实例。
 
 ---
