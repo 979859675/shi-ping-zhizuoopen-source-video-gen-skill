@@ -18,7 +18,7 @@ pip3 install -r requirements.txt
 
 ## Windows 一键安装（Windows 10/11 x64）
 
-不想手动配置 Python / OpenCV / FFmpeg 时，下载 GitHub Releases 中的 `VibeVideoSetup.exe`（单文件、无需管理员权限）。包内含 Python 3.11、`httpx`、NumPy、OpenCV、FFmpeg 和本仓库 9 个技能；安装与本机环境检查不需要联网。
+不想手动配置 Python / OpenCV / FFmpeg / FFprobe 时，下载 GitHub Releases 中的 `VibeVideoSetup.exe`（单文件、无需管理员权限）。包内含 Python 3.11、`httpx`、NumPy、OpenCV、FFmpeg、FFprobe 和本仓库 9 个技能；安装与本机环境检查不需要联网。
 
 1. 双击 EXE，选择已安装的 ZCode / Cursor / Codex / Claude Code 技能目录（或浏览到自定义 Skills 目录）。
 2. 点「一键检测并补齐环境 / 安装技能」。工具会解包到 `%LOCALAPPDATA%\VibeVideo`，把 Python 与 FFmpeg 加入**当前用户** PATH，并复制技能文件；不需要管理员权限。完成后重启 Agent。

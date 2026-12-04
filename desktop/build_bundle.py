@@ -7,12 +7,14 @@ with PyInstaller by scripts/build_windows.ps1.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import platform
 import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -21,7 +23,13 @@ RUNTIME_PACKAGES = (
     "numpy==2.2.6",
     "opencv-python-headless==4.12.0.88",
 )
-FFMPEG_PACKAGE = "imageio-ffmpeg==0.6.0"
+FFMPEG_PACKAGE = "imageio-ffmpeg==0.8.2"
+FFPROBE_SOURCE_URL = (
+    "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/"
+    "ffmpeg-9.0.2-essentials_build.zip"
+)
+FFPROBE_SOURCE_SHA256 = "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba"
+FFMPEG_EXE_SHA256 = "3256173f3f8bffd7df12227c68adf68025edb1832273a9530688a7bb1ed8edec"
 SKIP_LIB_NAMES = {
     "__pycache__",
     "test",
@@ -147,6 +155,12 @@ def install_ffmpeg_binary(work: Path, bin_dir: Path) -> str:
     bin_dir.mkdir(parents=True, exist_ok=True)
     target = bin_dir / "ffmpeg.exe"
     shutil.copy2(ffmpeg_exe, target)
+    with target.open("rb") as binary:
+        actual_hash = hashlib.file_digest(binary, "sha256").hexdigest()
+    if actual_hash != FFMPEG_EXE_SHA256:
+        raise RuntimeError(
+            f"Bundled FFmpeg SHA-256 mismatch: expected {FFMPEG_EXE_SHA256}, got {actual_hash}"
+        )
     try:
         version = run([str(target), "-version"], capture=True).stdout.splitlines()[0]
     except (IndexError, subprocess.CalledProcessError):
@@ -161,6 +175,59 @@ def install_ffmpeg_binary(work: Path, bin_dir: Path) -> str:
     )
     license_text = (license_result.stdout or "") + (license_result.stderr or "")
     (bin_dir / "ffmpeg-license.txt").write_text(
+        license_text.strip() + "\n",
+        encoding="utf-8",
+    )
+    return version
+
+
+def install_ffprobe_binary(work: Path, bin_dir: Path) -> str:
+    """Fetch the matching FFprobe executable from a checksum-pinned upstream ZIP."""
+    archive_path = work / "ffmpeg-9.0.2-essentials_build.zip"
+    request = urllib.request.Request(
+        FFPROBE_SOURCE_URL,
+        headers={"User-Agent": "VibeVideoSetup build"},
+    )
+    digest = hashlib.sha256()
+    print(f"Downloading checksum-pinned FFprobe source archive: {FFPROBE_SOURCE_URL}", flush=True)
+    with urllib.request.urlopen(request, timeout=300) as response, archive_path.open("wb") as output:
+        while True:
+            chunk = response.read(4 * 1024 * 1024)
+            if not chunk:
+                break
+            digest.update(chunk)
+            output.write(chunk)
+    actual_hash = digest.hexdigest()
+    if actual_hash != FFPROBE_SOURCE_SHA256:
+        raise RuntimeError(
+            f"FFprobe archive SHA-256 mismatch: expected {FFPROBE_SOURCE_SHA256}, got {actual_hash}"
+        )
+
+    with zipfile.ZipFile(archive_path) as archive:
+        candidates = [
+            name
+            for name in archive.namelist()
+            if name.replace("\\", "/").lower().endswith("/bin/ffprobe.exe")
+        ]
+        if not candidates:
+            raise RuntimeError("The pinned FFmpeg ZIP did not contain bin/ffprobe.exe.")
+        bin_dir.mkdir(parents=True, exist_ok=True)
+        target = bin_dir / "ffprobe.exe"
+        with archive.open(candidates[0]) as source, target.open("wb") as output:
+            shutil.copyfileobj(source, output)
+
+    result = run([str(target), "-version"], capture=True)
+    version = result.stdout.splitlines()[0] if result.stdout else "ffprobe (upstream 9.0.2 build)"
+    license_result = subprocess.run(
+        [str(target), "-L"],
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=True,
+        check=False,
+    )
+    license_text = (license_result.stdout or "") + (license_result.stderr or "")
+    (bin_dir / "ffprobe-license.txt").write_text(
         license_text.strip() + "\n",
         encoding="utf-8",
     )
@@ -224,12 +291,14 @@ def build(repo_root: Path, output: Path) -> None:
             raise RuntimeError("The portable runtime must use Python 3.11.")
         install_runtime_packages(runtime / "Lib" / "site-packages")
         ffmpeg_version = install_ffmpeg_binary(work, bin_dir)
+        ffprobe_version = install_ffprobe_binary(work, bin_dir)
         smoke_test_runtime(runtime / "python.exe")
         shutil.copy2(runtime / "python.exe", runtime / "python3.exe")
         shutil.copy2(runtime / "python.exe", runtime / "python3.11.exe")
         copy_skills_and_docs(repo_root, stage)
         (stage / "bundle-version.txt").write_text("0.1.0\n", encoding="utf-8")
         print(f"Bundled {ffmpeg_version}", flush=True)
+        print(f"Bundled {ffprobe_version}", flush=True)
         archive_tree(stage, output)
     print(f"Created {output} ({output.stat().st_size / (1024 * 1024):.1f} MiB)", flush=True)
 

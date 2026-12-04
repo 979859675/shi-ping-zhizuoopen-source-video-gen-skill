@@ -112,13 +112,20 @@ def _portable_ffmpeg() -> Path:
     return APP_HOME / "bin" / "ffmpeg.exe"
 
 
+def _portable_ffprobe() -> Path:
+    return APP_HOME / "bin" / "ffprobe.exe"
+
+
 def _python_probe(timeout: int = 45) -> tuple[bool, str]:
     python_exe = _portable_python()
     ffmpeg_exe = _portable_ffmpeg()
+    ffprobe_exe = _portable_ffprobe()
     if not python_exe.is_file():
         return False, "内置 Python 尚未安装"
     if not ffmpeg_exe.is_file():
         return False, "内置 ffmpeg 尚未安装"
+    if not ffprobe_exe.is_file():
+        return False, "内置 ffprobe 尚未安装"
     env = os.environ.copy()
     env["PATH"] = os.pathsep.join(
         [str(APP_HOME / "python"), str(APP_HOME / "bin"), env.get("PATH", "")]
@@ -162,6 +169,21 @@ def _python_probe(timeout: int = 45) -> tuple[bool, str]:
         return False, f"ffmpeg 自检失败：{exc}"
     if ffmpeg.returncode != 0:
         return False, "ffmpeg 启动失败"
+    try:
+        ffprobe = subprocess.run(
+            [str(ffprobe_exe), "-version"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=20,
+            check=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, f"ffprobe 自检失败：{exc}"
+    if ffprobe.returncode != 0:
+        return False, "ffprobe 启动失败"
     return True, result.stdout.strip().replace("\n", "； ")
 
 
@@ -731,7 +753,7 @@ class SetupApp:
         token_ready: bool,
     ) -> None:
         if runtime_ok:
-            self.local_status.configure(text="本地运行环境：✓ 已就绪（内置 Python / httpx / NumPy / OpenCV / ffmpeg）")
+            self.local_status.configure(text="本地运行环境：✓ 已就绪（内置 Python / httpx / NumPy / OpenCV / ffmpeg / ffprobe）")
         else:
             self.local_status.configure(text="本地运行环境：! 尚未就绪，点击上方按钮自动补齐")
         if not skill_counts:

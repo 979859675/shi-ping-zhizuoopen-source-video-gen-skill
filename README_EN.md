@@ -78,7 +78,7 @@ Actual costs float with AutoDL market prices and instance type; the platform's b
 
 ### Windows one-click setup (Windows 10/11 x64)
 
-Download `VibeVideoSetup.exe` from the repository [Releases](https://github.com/979859675/shi-ping-zhizuoopen-source-video-gen-skill/releases). It bundles Python 3.11, `httpx`, NumPy, OpenCV, FFmpeg, and all nine skills. Click **One-click check and repair / install skills**, choose your ZCode, Cursor, Codex, or Claude Code skills folder, then restart the agent. No Python/pip/OpenCV/FFmpeg installation or admin rights are required.
+Download `VibeVideoSetup.exe` from the repository [Releases](https://github.com/979859675/shi-ping-zhizuoopen-source-video-gen-skill/releases). It bundles Python 3.11, `httpx`, NumPy, OpenCV, FFmpeg, FFprobe, and all nine skills. Click **One-click check and repair / install skills**, choose your ZCode, Cursor, Codex, or Claude Code skills folder, then restart the agent. No Python/pip/OpenCV/FFmpeg/FFprobe installation or admin rights are required.
 
 The EXE is a local setup/monitoring helper, **not** a standalone AI agent or video model. You still need a compatible Skills-capable agent plus your own AutoDL account, MINIMAX-H3 instance, and developer token. The helper only performs a read-only instance-list check; it will not power on an instance or incur GPU charges. Cursor image generation and music/TTS are optional external integrations.
 
